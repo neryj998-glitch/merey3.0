@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="theme-color" content="#0b0f17"/>
+<title>Merey 3.0 B2B · Portal Corporativo, Inteligencia Petrolera & Mesa RFQ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<style>
+:root{
+  --bg:#0b0f17;
+  --panel:rgba(15,21,32,.46);
+  --panel2:rgba(22,30,46,.56);
+  --border:rgba(255,255,255,.22);
+  --accent:#f59e0b;
+  --accent2:#38bdf8;
+  --vip:#a855f7;
+  --text:#ffffff;
+  --muted:#f1f5f9;
+  --success:#10b981;
+  --danger:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.5;position:relative;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+/* Fondo Fotorrealista con Profundidad Parallax */
+.bg-photo{
+  position:fixed;inset:-4%;z-index:0;
+  background:url('./campo.jpg') center/cover no-repeat;
+  filter:brightness(1.18) contrast(1.08) saturate(1.05);
+  transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.04);
+  transition:transform .16s ease-out;
+  pointer-events:none;
+}
+.bg-overlay{
+  position:fixed;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(11,15,23,.22) 0%,rgba(11,15,23,.12) 45%,rgba(11,15,23,.34) 100%);
+  pointer-events:none;
+}
+
+/* Anillo Fino de Presión al Tocar (No Opaca la Pantalla) */
+.pressure-ring{
+  position:fixed;width:16px;height:16px;margin-left:-8px;margin-top:-8px;
+  border-radius:50%;pointer-events:none;z-index:9999;
+  border:1.5px solid rgba(253,224,71,.9);
+  box-shadow:0 0 8px rgba(56,189,248,.45);
+  animation:ringExpand .5s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes ringExpand{
+  0%{transform:scale(.4);opacity:.95}
+  100%{transform:scale(3.4);opacity:0}
+}
+.tap-border{
+  border-color:rgba(253,224,71,.85)!important;
+  transition:border-color .2s ease;
+}
+
+/* Bandera de Venezuela Animada */
+.ve-flag-wrap{display:inline-flex;align-items:center;justify-content:center;perspective:260px}
+.ve-flag{width:32px;height:21px;border-radius:3px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.6);transform-origin:left center;animation:flagWave 2.4s ease-in-out infinite;position:relative;border:1px solid rgba(255,255,255,.3)}
+.ve-flag::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.22) 0%,rgba(0,0,0,.15) 35%,rgba(255,255,255,.25) 65%,rgba(0,0,0,.2) 100%);background-size:200% 100%;animation:flagShimmer 2.4s linear infinite;pointer-events:none}
+@keyframes flagWave{0%,100%{transform:rotateY(0deg) skewY(0deg) scaleX(1)}25%{transform:rotateY(14deg) skewY(-2.5deg) scaleX(.97)}50%{transform:rotateY(-8deg) skewY(2deg) scaleX(1.01)}75%{transform:rotateY(12deg) skewY(-2deg) scaleX(.98)}}
+@keyframes flagShimmer{0%{background-position:200% 0}100%{background-position:0% 0}}
+
+/* Cinta Superior de Telemetría Operativa y Mercado */
+.telemetry-bar{
+  position:relative;z-index:1001;
+  background:rgba(10,14,22,.72);backdrop-filter:blur(6px);
+  border-bottom:1px solid rgba(245,158,11,.35);
+  padding:6px 14px;display:flex;gap:14px;align-items:center;
+  overflow-x:auto;scrollbar-width:none;font-size:11px;white-space:nowrap;
+}
+.telemetry-bar::-webkit-scrollbar{display:none}
+.tel-item{display:inline-flex;align-items:center;gap:5px;color:#f8fafc;font-weight:600}
+.tel-dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981}
+.tel-val{color:#fde047;font-weight:800}
+.tel-blue{color:#7dd3fc;font-weight:800}
+
+header{
+  background:rgba(15,21,32,.56);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--border);padding:11px 16px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:1000;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:18px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.95)}.brand span{color:var(--accent)}
+.badge-pro{background:var(--accent);color:#000;font-weight:800;font-size:9.5px;padding:2px 6px;border-radius:4px;letter-spacing:.4px}
+.nav-actions{display:flex;gap:7px;flex-wrap:wrap}
+.btn{
+  padding:8px 13px;border-radius:7px;font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);cursor:pointer;transition:.18s;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.btn:hover{border-color:var(--accent)}
+.btn-primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:800;text-shadow:none}
+.btn-wa{background:var(--success);color:#000;border-color:var(--success);font-weight:800;text-shadow:none}
+.btn-ai{background:linear-gradient(135deg,rgba(6,182,212,.82),rgba(37,99,235,.82));color:#fff;border-color:#38bdf8}
+
+.container{max-width:1140px;margin:0 auto;padding:0 16px;position:relative;z-index:2}
+
+/* Hero con Escena 3D Tipo Valla Petrolera */
+.hero{position:relative;z-index:2;padding:42px 16px 46px;text-align:center;border-bottom:1px solid var(--border);perspective:1100px}
+.hero-tag{
+  display:inline-block;background:rgba(15,21,32,.58);backdrop-filter:blur(4px);
+  color:#fde047;border:1px solid rgba(245,158,11,.6);
+  font-size:10.5px;font-weight:800;padding:4px 11px;border-radius:20px;margin-bottom:12px;
+  text-shadow:0 1px 4px rgba(0,0,0,.95);
+}
+.hero h2{
+  font-size:clamp(23px,4.4vw,38px);font-weight:900;line-height:1.15;
+  max-width:840px;margin:0 auto 12px;
+  text-shadow:0 2px 12px rgba(0,0,0,.98),0 0 24px rgba(0,0,0,.8);
+}
+.hero h2 span{color:var(--accent)}
+.hero p{
+  color:#ffffff;font-size:14.5px;font-weight:500;max-width:700px;margin:0 auto 18px;
+  text-shadow:0 2px 10px rgba(0,0,0,.98),0 0 18px rgba(0,0,0,.8);
+}
+
+/* Valla 3D Emergiendo con Movimiento de Taladro y Balancín */
+.billboard-3d-wrap{
+  max-width:740px;margin:0 auto 16px;
+  background:linear-gradient(135deg,rgba(15,21,32,.56),rgba(24,33,48,.48));
+  backdrop-filter:blur(5px);
+  border:1px solid rgba(253,224,71,.45);
+  border-radius:14px;padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  transform-style:preserve-3d;
+  animation:rigBreakoutIdle 5.5s ease-in-out infinite;
+  box-shadow:0 14px 28px rgba(0,0,0,.38);
+}
+.billboard-3d-wrap.surge{animation:rigBreakoutSurge 1.1s cubic-bezier(.22,1,.36,1)}
+@keyframes rigBreakoutIdle{
+  0%,100%{transform:translateZ(0px) rotateY(-2deg) rotateX(1deg)}
+  50%{transform:translateZ(18px) rotateY(2.5deg) rotateX(-1.5deg)}
+}
+@keyframes rigBreakoutSurge{
+  0%{transform:translateZ(0px) scale(1)}
+  45%{transform:translateZ(42px) rotateY(4deg) scale(1.03)}
+  100%{transform:translateZ(0px) scale(1)}
+}
+.rig-3d-svg{width:84px;height:64px;flex-shrink:0;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65))}
+.trav-block{animation:travSlide 3.2s ease-in-out infinite}
+@keyframes travSlide{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}
+.jack-arm{transform-origin:48px 34px;animation:jackPump 2.4s ease-in-out infinite}
+@keyframes jackPump{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.billboard-3d-copy{text-align:left;flex:1}
+.billboard-3d-copy strong{font-size:12.5px;color:#fde047;display:block;text-shadow:0 1px 4px rgba(0,0,0,.95)}
+.billboard-3d-copy span{font-size:11px;color:#f8fafc;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+
+/* Selector de Modo de Operación + Buscador Central */
+.role-bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.role-chip{
+  padding:5px 11px;border-radius:16px;font-size:11px;font-weight:700;
+  background:rgba(15,21,32,.56);backdrop-filter:blur(4px);
+  border:1px solid var(--border);color:#f8fafc;cursor:pointer;
+  text-shadow:0 1px 3px rgba(0,0,0,.9);
+}
+.role-chip.active{background:rgba(56,189,248,.28);border-color:var(--accent2);color:#e0f2fe}
+
+.search-hub{
+  max-width:740px;margin:0 auto 18px;
+  background:var(--panel);backdrop-filter:blur(5px);
+  border:1px solid var(--border);border-radius:12px;padding:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.hub-tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;justify-content:center}
+.hub-tab{
+  padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;
+  background:rgba(15,21,32,.52);border:1px solid var(--border);
+  color:#f1f5f9;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.hub-tab.active{background:var(--accent);color:#000;border-color:var(--accent);text-shadow:none}
+.hub-input-row{display:flex;gap:7px;flex-wrap:wrap}
+.hub-input-row input{
+  flex:1;min-width:200px;background:rgba(10,14,22,.68);border:1px solid var(--border);
+  color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;outline:none;
+}
+.hub-input-row input:focus{border-color:var(--accent)}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.stats-grid{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+  gap:10px;margin:-22px auto 32px;max-width:1020px;padding:0 16px;
+}
+.stat-card{
+  background:var(--panel);backdrop-filter:blur(4px);
+  border:1px solid var(--border);border-radius:10px;padding:13px 10px;text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);
+}
+.stat-card .num{font-size:23px;font-weight:900;color:var(--accent2);text-shadow:0 2px 6px rgba(0,0,0,.95)}
+.stat-card .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:3px;font-weight:700;line-height:1.25;text-shadow:0 1px 4px rgba(0,0,0,.95)}
+
+section.sec{position:relative;z-index:2;padding:34px 0;border-bottom:1px solid var(--border)}
+.sec-head{text-align:center;margin-bottom:22px}
+.sec-head .eyebrow{font-size:11px;font-weight:800;color:#fde047;text-transform:uppercase;letter-spacing:1px;text-shadow:0 1px 6px rgba(0,0,0,.95)}
+.sec-head h3{font-size:clamp(20px,3.2vw,27px);font-weight:800;margin-top:3px;text-shadow:0 2px 10px rgba(0,0,0,.98)}
+.sec-head p{color:#ffffff;font-size:13px;max-width:650px;margin:5px auto 0;text-shadow:0 1px 8px rgba(0,0,0,.95)}
+
+.rfq-filters{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.rfq-fbtn{
+  padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  background:var(--panel);backdrop-filter:blur(4px);border:1px solid var(--border);
+  color:#fff;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.rfq-fbtn.active{background:var(--accent2);color:#000;border-color:var(--accent2);text-shadow:none}
+.rfq-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.rfq-item{
+  background:var(--panel);backdrop-filter:blur(4px);
+  border:1px solid var(--border);border-left:4px solid var(--accent);
+  border-radius:9px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+}
+.rfq-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.rfq-id{background:rgba(245,158,11,.25);color:#fde047;border:1px solid rgba(245,158,11,.55);font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
+.rfq-time{font-size:10.5px;color:#6ee7b7;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.rfq-item h4{font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.rfq-meta{font-size:11.5px;color:#f1f5f9;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.comp-card{
+  background:var(--panel);backdrop-filter:blur(4px);
+  border:1px solid var(--border);border-radius:10px;padding:18px;
+}
+.comp-card h4{font-size:15px;font-weight:800;color:#fde047;margin-bottom:8px;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.std-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.std-pill{
+  font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:6px;
+  background:rgba(56,189,248,.22);border:1px solid rgba(56,189,248,.5);color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.qr-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.qr-form-grid input,.qr-form-grid select{
+  width:100%;background:rgba(10,14,22,.68);border:1px solid var(--border);
+  color:#fff;padding:7px 9px;border-radius:6px;font-size:12px;
+}
+.qr-preview{
+  margin-top:10px;padding:10px;border-radius:8px;
+  background:rgba(10,14,22,.62);border:1px dashed var(--accent);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+
+.intel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.intel-box{
+  background:var(--panel);backdrop-filter:blur(4px);
+  border:1px solid var(--border);border-radius:10px;padding:18px;
+}
+.intel-box h4{font-size:15px;font-weight:800;color:var(--accent2);margin-bottom:10px;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.calc-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.calc-inputs label{font-size:10.5px;color:#fff;display:block;margin-bottom:2px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.calc-inputs input{
+  width:100%;background:rgba(10,14,22,.68);border:1px solid var(--border);
+  color:#fff;padding:7px 9px;border-radius:6px;font-size:12.5px;font-weight:700;
+}
+.calc-out{
+  background:rgba(10,14,22,.64);border:1px solid rgba(16,185,129,.5);
+  border-radius:8px;padding:10px;font-size:12.5px;display:flex;flex-direction:column;gap:4px;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.brief-list{list-style:none;display:flex;flex-direction:column;gap:9px}
+.brief-list li{
+  background:rgba(10,14,22,.56);border-left:3px solid var(--accent);
+  padding:8px 10px;border-radius:6px;font-size:12px;color:#f8fafc;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+
+.grid-5{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tool-card{
+  background:var(--panel);backdrop-filter:blur(4px);
+  border:1px solid var(--border);border-radius:10px;padding:16px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.tool-card:hover{border-color:var(--accent2)}
+.tool-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tool-card h4{font-size:14.5px;font-weight:800;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.tool-card p{font-size:12px;color:var(--muted);text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.tool-pill{align-self:flex-start;font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:12px;background:rgba(56,189,248,.22);color:#fff;border:1px solid rgba(56,189,248,.45)}
+
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.plan-card{
+  background:var(--panel);backdrop-filter:blur(4px);
+  border:1px solid var(--border);border-radius:10px;padding:18px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.plan-card.featured{border-color:var(--accent);background:rgba(22,30,46,.58)}
+.plan-price{font-size:25px;font-weight:900;color:#fff;margin:8px 0;text-shadow:0 2px 6px rgba(0,0,0,.95)}
+.plan-price small{font-size:12px;color:var(--muted);font-weight:600}
+.plan-list{list-style:none;font-size:12px;color:#f8fafc;display:flex;flex-direction:column;gap:6px;margin:10px 0 16px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.plan-list i{color:var(--success);margin-right:5px}
+
+footer{
+  position:relative;z-index:2;
+  background:rgba(9,13,20,.72);backdrop-filter:blur(6px);
+  padding:26px 16px;text-align:center;font-size:11.5px;color:var(--muted);
+}
+footer .legal-note{max-width:840px;margin:12px auto 0;font-size:10.5px;line-height:1.5;color:#e2e8f0;border-top:1px solid rgba(255,255,255,.22);padding-top:12px}
+</style>
+</head>
+<body>
+
+<div class="bg-photo" id="bgPhoto" aria-hidden="true"></div>
+<div class="bg-overlay" aria-hidden="true"></div>
+
+<!-- Cinta Superior de Telemetría Operativa y Mercado -->
+<div class="telemetry-bar">
+  <span class="tel-item"><span class="tel-dot"></span> MEREY 3.0 LIVE</span>
+  <span class="tel-item">🇻🇪 Tasa BCV: <span class="tel-val" id="tickBcv">Bs. 46,50</span></span>
+  <span class="tel-item">₮ Ref. USDT: <span class="tel-val" id="tickUsdt">Bs. 54,00</span></span>
+  <span class="tel-item">🛢️ Crudo Merey 16 (Ref.): <span class="tel-blue">~$61.40 / bbl</span></span>
+  <span class="tel-item">⚖️ Licencias OFAC: <span class="tel-blue">GL 50A · 48D · 46E Activas</span></span>
+  <span class="tel-item">📦 Mesa RFQ: <span class="tel-val">4 Órdenes Abiertas Hoy</span></span>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="ve-flag-wrap" title="República Bolivariana de Venezuela">
+      <div class="ve-flag">
+        <svg viewBox="0 0 90 60" width="100%" height="100%" preserveAspectRatio="none">
+          <rect width="90" height="20" y="0" fill="#FCE300"/>
+          <rect width="90" height="20" y="20" fill="#0033A0"/>
+          <rect width="90" height="20" y="40" fill="#EF3340"/>
+          <g fill="#FFFFFF">
+            <circle cx="29" cy="34" r="1.4"/><circle cx="32.5" cy="29.5" r="1.4"/>
+            <circle cx="37.5" cy="26.5" r="1.4"/><circle cx="42.5" cy="25" r="1.4"/>
+            <circle cx="47.5" cy="25" r="1.4"/><circle cx="52.5" cy="26.5" r="1.4"/>
+            <circle cx="57.5" cy="29.5" r="1.4"/><circle cx="61" cy="34" r="1.4"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <h1>Merey <span>3.0</span></h1>
+      <span class="badge-pro">B2B · INTELLIGENCE & PROCUREMENT</span>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <a href="./index.html" class="btn btn-primary"><i class="fa-solid fa-map-location-dot"></i> Abrir Mapa & IA</a>
+    <a href="#mesa-rfq" class="btn"><i class="fa-solid fa-boxes-packing"></i> Ver RFQ</a>
+    <a href="https://wa.me/584121788766?text=Hola%20Jose%20Nery,%20vengo%20del%20Portal%20Corporativo%20de%20Merey%203.0" target="_blank" class="btn btn-wa"><i class="fa-brands fa-whatsapp"></i> Contacto</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-tag">PLATAFORMA B2B DE INTELIGENCIA TERRITORIAL, PROCURA Y LOGÍSTICA PETROLERA</div>
+    <h2>La plataforma de <span>Procura Inteligente</span> y operación en campo para la Faja del Orinoco y Oriente</h2>
+    <p>Conectamos contratistas, operadoras, proveedores verificados y flotas en tiempo real con IA en campo, operación offline y cierre ágil vía WhatsApp.</p>
+
+    <!-- Irrupción 3D Tipo Valla Petrolera -->
+    <div class="billboard-3d-wrap" id="rigBillboard3D">
+      <svg class="rig-3d-svg" viewBox="0 0 110 80">
+        <!-- Torre de perforación con bloque viajero -->
+        <polygon points="18,12 30,12 38,72 10,72" fill="none" stroke="#fde047" stroke-width="2.2"/>
+        <line x1="14" y1="34" x2="34" y2="34" stroke="#f59e0b" stroke-width="1.5"/>
+        <line x1="12" y1="54" x2="36" y2="54" stroke="#f59e0b" stroke-width="1.5"/>
+        <g class="trav-block">
+          <rect x="20" y="24" width="8" height="10" rx="1.5" fill="#38bdf8"/>
+        </g>
+        <!-- Balancín bombeando en primer plano 3D -->
+        <polygon points="40,72 48,34 56,72" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+        <g class="jack-arm">
+          <line x1="30" y1="34" x2="66" y2="34" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M64,25 Q74,34 64,44" fill="none" stroke="#fde047" stroke-width="2.8"/>
+        </g>
+        <line x1="69" y1="38" x2="69" y2="72" stroke="#ffffff" stroke-width="1.5"/>
+        <rect x="64" y="64" width="10" height="8" fill="#475569"/>
+      </svg>
+      <div class="billboard-3d-copy">
+        <strong>OPERACIÓN ACTIVA · FAJA & ORIENTE</strong>
+        <span>Profundidad 3D en escena y desplazamiento parallax al recorrer el portal.</span>
+      </div>
+      <button class="btn btn-ai" style="padding:7px 11px;font-size:11px;" onclick="trigger3DSurge()">
+        <i class="fa-solid fa-bolt"></i> Pulso 3D
+      </button>
+    </div>
+
+    <!-- Selector de Modo de Operación -->
+    <div class="role-bar">
+      <button class="role-chip active" onclick="setRole('Contratista / Procura',this)">🏭 Contratista / Procura</button>
+      <button class="role-chip" onclick="setRole('Proveedor EPP / Equipos',this)">📦 Proveedor EPP / Equipos</button>
+      <button class="role-chip" onclick="setRole('Logística y Flotas',this)">🚛 Logística y Flotas</button>
+      <button class="role-chip" onclick="setRole('Inversionista / Alianza',this)">🤝 Inversionista / Alianza</button>
+    </div>
+
+    <!-- Buscador Central de Inteligencia B2B -->
+    <div class="search-hub">
+      <div class="hub-tabs">
+        <button class="hub-tab active" onclick="setHubMode('campo',this)">🔍 Buscar Campo / Taladro / Diésel</button>
+        <button class="hub-tab" onclick="setHubMode('rfq',this)">📦 Licitaciones & Procura RFQ</button>
+        <button class="hub-tab" onclick="setHubMode('talento',this)">👷 Contratistas & Equipos HSE</button>
+      </div>
+      <div class="hub-input-row">
+        <input type="text" id="hubQuery" placeholder="Ej: Pariaguán, Complejo José, Botas ANSI, Taladro Petropiar, Gasoil..."/>
+        <button class="btn btn-primary" onclick="launchHubSearch()"><i class="fa-solid fa-magnifying-glass"></i> Explorar en Mapa</button>
+      </div>
+    </div>
+
+    <div class="hero-btns">
+      <a href="./index.html" class="btn btn-primary" style="padding:10px 18px;font-size:13px;"><i class="fa-solid fa-rocket"></i> Entrar a Merey 3.0 (19 Capas)</a>
+      <a id="roleWaBtn" href="https://wa.me/584121788766?text=Hola%20Jose%20Nery,%20vengo%20del%20Portal%20Merey%203.0%20como%20Contratista%20/%20Procura" target="_blank" class="btn btn-ai" style="padding:10px 18px;font-size:13px;"><i class="fa-solid fa-handshake"></i> Conectar como Contratista / Procura</a>
+    </div>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="num">19</div><div class="lbl">Capas Geográficas</div></div>
+  <div class="stat-card"><div class="num">64</div><div class="lbl">Operadoras & Mixtas</div></div>
+  <div class="stat-card"><div class="num">46</div><div class="lbl">Campos & Plantas</div></div>
+  <div class="stat-card"><div class="num">34</div><div class="lbl">Estaciones Diésel</div></div>
+  <div class="stat-card"><div class="num">5</div><div class="lbl">Herramientas IA</div></div>
+</div>
+
+<!-- Tablero Interactivo de Procura y Estatus por Corredor -->
+<section class="sec" id="mesa-rfq">
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">Mesa de Procura en Tiempo Real</div>
+      <h3>Órdenes RFQ y Licitaciones Activas por Corredor</h3>
+      <p>Filtra por bloque operativo y envía tu cotización directa sin intermediarios financieros.</p>
+    </div>
+    <div class="rfq-filters">
+      <button class="rfq-fbtn active" onclick="filterRfqBoard('ALL',this)">Todos los Bloques (4)</button>
+      <button class="rfq-fbtn" onclick="filterRfqBoard('Ayacucho',this)">Ayacucho / San Tomé</button>
+      <button class="rfq-fbtn" onclick="filterRfqBoard('Junín',this)">Junín / Pariaguán / Zuata</button>
+      <button class="rfq-fbtn" onclick="filterRfqBoard('Carabobo',this)">Carabobo / Morichal</button>
+    </div>
+    <div class="rfq-board" id="rfqBoardGrid"></div>
+  </div>
+</section>
+
+<!-- Módulo de Pre-Calificación y Cumplimiento -->
+<section class="sec">
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">Compliance & Debida Diligencia</div>
+      <h3>Pre-Calificación de Contratistas y Pasaporte Digital QR</h3>
+      <p>Estándares técnicos y verificaciones documentales exigidos en operaciones con operadoras nacionales, mixtas e internacionales.</p>
+    </div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <h4><i class="fa-solid fa-shield-halved"></i> Matriz Normativa y Regulatoria</h4>
+        <p style="font-size:12.5px;color:#f1f5f9;">Cada requerimiento técnico y proveedor verificado en Merey 3.0 se clasifica bajo normas internacionales y venezolanas:</p>
+        <div class="std-badges">
+          <span class="std-pill">API 1104 / 6A</span>
+          <span class="std-pill">ANSI Z41 / Z87</span>
+          <span class="std-pill">ASME IX</span>
+          <span class="std-pill">COVENIN / SIHO-A</span>
+          <span class="std-pill">RNC / RUP-RAC</span>
+          <span class="std-pill">Filtro OFAC GL 50A/48D</span>
+        </div>
+        <p style="font-size:11.5px;color:#fde047;margin-top:8px;">⚠️ Deslinde: Merey 3.0 es una plataforma tecnológica de enlace; no custodia fondos ni retiene pagos entre partes.</p>
+      </div>
+
+      <div class="comp-card">
+        <h4><i class="fa-solid fa-qrcode"></i> Generador Rápido de Pasaporte QR</h4>
+        <p style="font-size:12px;color:#f1f5f9;">Genera una credencial verificable para presentar en reuniones de procura o puntos de control:</p>
+        <div class="qr-form-grid">
+          <input type="text" id="pQrComp" value="Servicios Petroleros Oriente C.A." placeholder="Nombre de la Empresa"/>
+          <input type="text" id="pQrRif" value="J-50123456-7" placeholder="RIF / Placa"/>
+          <select id="pQrRnc"><option value="RNC-RUP VIGENTE">🟢 RNC / RUP Vigente</option><option value="EN RENOVACION">🟡 En Renovación</option></select>
+          <select id="pQrHse"><option value="OFAC-HSE OK">🟢 OFAC Limpio + HSE</option><option value="REVISION">🟡 Revisión Técnica</option></select>
+        </div>
+        <div class="qr-preview">
+          <img id="pQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=95x95&data=MEREY3.0-VERIFICADO" alt="QR" style="background:#fff;padding:4px;border-radius:6px;width:86px;height:86px;"/>
+          <div style="flex:1;min-width:160px;">
+            <div style="font-size:11px;font-weight:800;color:#fde047;">CREDENCIAL B2B LISTA</div>
+            <div id="pQrLabel" style="font-size:12px;font-weight:700;margin:2px 0;">Servicios Petroleros Oriente C.A.</div>
+            <button class="btn btn-primary" style="padding:5px 10px;font-size:11px;margin-top:4px;" onclick="updatePortalQr()">Actualizar QR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Centro de Inteligencia y Calculadora Rápida Embebida -->
+<section class="sec">
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">Herramientas Ejecutivas en Vivo</div>
+      <h3>Cotizador BCV / USDT & Briefing Operativo de Ruta</h3>
+    </div>
+    <div class="intel-grid">
+      <div class="intel-box">
+        <h4><i class="fa-solid fa-calculator"></i> Calculadora Rápida BCV / USDT & Barriles</h4>
+        <div class="calc-inputs">
+          <div><label>Monto Base ($ USD)</label><input type="number" id="pUsd" value="1000" oninput="calcPortalQuick()"/></div>
+          <div><label>Barriles (BBL → m³)</label><input type="number" id="pBbl" value="500" oninput="calcPortalQuick()"/></div>
+          <div><label>Tasa BCV (Bs/$)</label><input type="number" step="0.01" id="pBcv" value="46.50" oninput="calcPortalQuick()"/></div>
+          <div><label>Tasa USDT (Bs/₮)</label><input type="number" step="0.01" id="pUsdt" value="54.00" oninput="calcPortalQuick()"/></div>
+        </div>
+        <div class="calc-out" id="pCalcOut">
+          <div>🇻🇪 Total Oficial BCV: <strong>Bs. 46.500,00</strong></div>
+          <div>₮ Equivalente USDT: <strong>861,11 USDT</strong></div>
+          <div>🛢️ Volumen Equivalente: <strong>79,49 m³ · 21.000 Gal US</strong></div>
+        </div>
+      </div>
+
+      <div class="intel-box">
+        <h4><i class="fa-solid fa-tower-broadcast"></i> Briefing Semanal de Logística y Ruta</h4>
+        <ul class="brief-list">
+          <li><strong>⛽ Alerta Diésel Faja (Junín):</strong> Pariaguán (S.S. El Bajo y E/S Av. Norte) se mantiene como último punto comercial seguro antes de ingresar hacia Zuata y San Diego de Cabrutica.</li>
+          <li><strong>🚧 Corredor Vial Oriente:</strong> Precaución con carga pesada y cama baja entre el km 28 y km 55 de la vía Pariaguán – Zuata.</li>
+          <li><strong>🏗️ Actividad de Taladros:</strong> Frentes activos de perforación y workover en Huyapari/San Tomé, Morichal/Carabobo y Norte de Monagas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Herramientas Únicas de IA y Campo -->
+<section class="sec">
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">Tecnología en Campo</div>
+      <h3>5 Herramientas Únicas Integradas en Merey 3.0</h3>
+    </div>
+    <div class="grid-5">
+      <div class="tool-card">
+        <div class="tool-icon" style="background:rgba(239,68,68,.24);color:#fca5a5;"><i class="fa-solid fa-microphone-lines"></i></div>
+        <span class="tool-pill">VOZ & VISIÓN IA</span>
+        <h4>1. Procura por Voz y Foto IA</h4>
+        <p>Dicta requerimientos en campo o fotografía la placa de un repuesto para generar la ficha técnica API/ANSI/COVENIN.</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon" style="background:rgba(245,158,11,.24);color:#fde047;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <span class="tool-pill">MODO OFFLINE</span>
+        <h4>2. Waze Petrolero Colaborativo</h4>
+        <p>Reportes de diésel, alcabalas y estado vial sin cobertura móvil; sincroniza al recuperar señal.</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon" style="background:rgba(16,185,129,.24);color:#6ee7b7;"><i class="fa-brands fa-whatsapp"></i></div>
+        <span class="tool-pill">MESA RFQ ÁGIL</span>
+        <h4>3. Agente WhatsApp & Comparativo</h4>
+        <p>Envío rápido a proveedores verificados y cuadro comparativo automático por precio, norma y tiempo de entrega.</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon" style="background:rgba(168,85,247,.24);color:#d8b4fe;"><i class="fa-solid fa-qrcode"></i></div>
+        <span class="tool-pill">PRE-CALIFICACIÓN</span>
+        <h4>4. Pasaporte Digital QR</h4>
+        <p>Credencial verificable con semáforo RNC/RUP, filtro OFAC y pólizas para unidades 4x4 HSE y cuadrillas.</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon" style="background:rgba(56,189,248,.24);color:#7dd3fc;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+        <span class="tool-pill">AUDITORÍA IA</span>
+        <h4>5. Escáner IA de Facturas y PDF</h4>
+        <p>Auditoría automática de cotizaciones frente a tasa BCV/USDT y precios de referencia en Oriente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Planes Comerciales B2B -->
+<section class="sec" style="border-bottom:none;">
+  <div class="container">
+    <div class="sec-head">
+      <div class="eyebrow">Planes Comerciales B2B</div>
+      <h3>Visibilidad en ruta, acceso VIP y cierre de procura</h3>
+    </div>
+    <div class="plans-grid">
+      <div class="plan-card">
+        <div>
+          <span class="tool-pill" style="color:#6ee7b7;border-color:#10b981;background:rgba(16,185,129,.22);">PROVEEDORES & RUTA</span>
+          <h4 style="margin-top:8px;">Sello Verificado Pro</h4>
+          <div class="plan-price">$25 <small>/ mes</small></div>
+          <ul class="plan-list">
+            <li><i class="fa-solid fa-check"></i> 1 Mes Gratis de prueba en el mapa</li>
+            <li><i class="fa-solid fa-check"></i> Insignia Verificado Pro y pin prioritario</li>
+            <li><i class="fa-solid fa-check"></i> Botón directo a tu WhatsApp</li>
+          </ul>
+        </div>
+        <a href="https://wa.me/584121788766?text=Hola%20Jose%20Nery,%20quiero%20activar%20el%20Sello%20Verificado%20Pro%20en%20Merey%203.0" target="_blank" class="btn btn-wa" style="justify-content:center;">Activar Sello Pro</a>
+      </div>
+
+      <div class="plan-card featured">
+        <div>
+          <span class="tool-pill" style="color:#fde047;border-color:#f59e0b;background:rgba(245,158,11,.22);">CONTRATISTAS & PROCURA</span>
+          <h4 style="margin-top:8px;">Membresía VIP Empresas</h4>
+          <div class="plan-price">$35 <small>/ mes</small></div>
+          <ul class="plan-list">
+            <li><i class="fa-solid fa-check"></i> Directorio VIP de operadoras y mixtas</li>
+            <li><i class="fa-solid fa-check"></i> Acceso a cuadrillas 6G y equipos HSE</li>
+            <li><i class="fa-solid fa-check"></i> Monitor de licitaciones RUP / RNC</li>
+            <li><i class="fa-solid fa-check"></i> Prioridad en la Mesa de Procura RFQ</li>
+          </ul>
+        </div>
+        <a href="https://wa.me/584121788766?text=Hola%20Jose%20Nery,%20quiero%20activar%20la%20Membresia%20VIP%20Empresas%20en%20Merey%203.0" target="_blank" class="btn btn-primary" style="justify-content:center;">Solicitar Clave VIP</a>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <span class="tool-pill" style="color:#d8b4fe;border-color:#a855f7;background:rgba(168,85,247,.22);">ALTO IMPACTO</span>
+          <h4 style="margin-top:8px;">Banner & Mesa RFQ</h4>
+          <div class="plan-price">$90 <small>/ mes + 2% RFQ</small></div>
+          <ul class="plan-list">
+            <li><i class="fa-solid fa-check"></i> Banner fijo destacado en la plataforma</li>
+            <li><i class="fa-solid fa-check"></i> Enlace comercial en órdenes RFQ</li>
+            <li><i class="fa-solid fa-check"></i> Comisión 2%–3% solo por negocio cerrado</li>
+          </ul>
+        </div>
+        <a href="https://wa.me/584121788766?text=Hola%20Jose%20Nery,%20me%20interesa%20el%20Banner%20Destacado%20o%20alianza%20RFQ%20en%20Merey%203.0" target="_blank" class="btn btn-ai" style="justify-content:center;">Hablar con Dirección</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><strong>Merey 3.0 B2B</strong> · Energía, Procura y Logística Industrial · Venezuela</div>
+  <div style="margin-top:6px;">
+    <i class="fa-solid fa-envelope"></i> Nasserapp3.0@gmail.com &nbsp;|&nbsp;
+    <i class="fa-brands fa-whatsapp"></i> +58 412-1788766 &nbsp;|&nbsp;
+    <a href="./index.html" style="color:var(--accent);font-weight:700;">Ir a la Aplicación →</a>
+  </div>
+  <div class="legal-note">
+    Aviso Legal: Merey 3.0 B2B es una plataforma privada e independiente de enlace tecnológico e información referencial. No custodia fondos, no garantiza pagos entre partes y no mantiene afiliación oficial con PDVSA, Chevron, Repsol, Eni, empresas mixtas ni organismos públicos o militares.
+  </div>
+</footer>
+
+<script>
+const WA = "584121788766";
+let hubMode = "campo";
+const bgPhoto = document.getElementById("bgPhoto");
+
+/* Profundidad Parallax al Deslizar o Mover el Dedo/Cursor */
+function updateParallax(offsetX, offsetY) {
+  const scrollShift = Math.min(28, window.scrollY * 0.045);
+  bgPhoto.style.setProperty("--px", (offsetX || 0).toFixed(1) + "px");
+  bgPhoto.style.setProperty("--py", ((offsetY || 0) - scrollShift).toFixed(1) + "px");
+}
+window.addEventListener("scroll", () => updateParallax(0, 0), { passive: true });
+document.addEventListener("pointermove", e => {
+  const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * -14;
+  const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * -10;
+  updateParallax(nx, ny);
+}, { passive: true });
+
+/* Anillo Fino de Presión al Tocar + Resalte Discreto de Borde */
+document.addEventListener("pointerdown", e => {
+  const ring = document.createElement("span");
+  ring.className = "pressure-ring";
+  ring.style.left = e.clientX + "px";
+  ring.style.top = e.clientY + "px";
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 520);
+
+  const card = e.target.closest(".btn,.tool-card,.rfq-item,.plan-card,.stat-card,.comp-card,.intel-box,.hub-tab,.rfq-fbtn,.role-chip");
+  if (card) {
+    card.classList.add("tap-border");
+    setTimeout(() => card.classList.remove("tap-border"), 320);
+  }
+}, { passive: true });
+
+/* Disparador de Irrupción 3D */
+function trigger3DSurge() {
+  const box = document.getElementById("rigBillboard3D");
+  box.classList.remove("surge");
+  void box.offsetWidth;
+  box.classList.add("surge");
+}
+
+/* Selector de Modo de Operación */
+function setRole(roleName, btn) {
+  document.querySelectorAll(".role-chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const waBtn = document.getElementById("roleWaBtn");
+  waBtn.innerHTML = `<i class="fa-solid fa-handshake"></i> Conectar como ${roleName}`;
+  waBtn.href = `https://wa.me/${WA}?text=Hola%20Jose%20Nery,%20vengo%20del%20Portal%20Merey%203.0%20como%20${encodeURIComponent(roleName)}`;
+}
+
+/* Buscador Unificado del Hero */
+function setHubMode(mode, btn) {
+  hubMode = mode;
+  document.querySelectorAll(".hub-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const inp = document.getElementById("hubQuery");
+  if (mode === "campo") inp.placeholder = "Ej: Pariaguán, Complejo José, Taladro Petropiar, Gasoil...";
+  if (mode === "rfq") inp.placeholder = "Ej: Botas ANSI, Bragas Ignífugas, Camionetas 4x4 HSE...";
+  if (mode === "talento") inp.placeholder = "Ej: Soldador 6G, Inspector SIHO-A, Grúa 50T, Vacuum...";
+}
+function launchHubSearch() {
+  const q = document.getElementById("hubQuery").value.trim();
+  if (hubMode === "rfq" && !q) {
+    document.getElementById("mesa-rfq").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  window.location.href = "./index.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+}
+
+/* Mesa RFQ Interactiva */
+const portalRfqs = [
+  { code: "RFQ-2026-041", block: "Ayacucho", title: "500 Pares Botas Petroleras Caña Alta Composite + 300 Bragas Ignífugas", zone: "El Tigre / San Tomé (Bloque Ayacucho)", pay: "USD / USDT", time: "Cierre: Viernes 5:00 PM" },
+  { code: "RFQ-2026-042", block: "Junín", title: "Alquiler 3 Camionetas 4x4 Doble Cabina con Equipamiento HSE (Barra/Pértiga/GPS)", zone: "Pariaguán – Zuata (Bloque Junín)", pay: "USD / Bs. BCV", time: "Cierre: Activo" },
+  { code: "RFQ-2026-043", block: "Junín", title: "Suministro 120 Desayunos y Almuerzos Empacados Diarios para Cuadrilla de Taladro", zone: "San Diego de Cabrutica – Zuata (Bloque Junín)", pay: "USD / Pago Móvil BCV", time: "Inicio Inmediato" },
+  { code: "RFQ-2026-044", block: "Carabobo", title: "Mangueras Hidráulicas Alta Presión API, Filtros Caterpillar/Cummins y Electrodos 7018", zone: "Morichal / Maturín (Bloque Carabobo)", pay: "Divisas USD", time: "Cierre: Esta semana" }
+];
+function filterRfqBoard(block, btn) {
+  if (btn) {
+    document.querySelectorAll(".rfq-fbtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  const items = block === "ALL" ? portalRfqs : portalRfqs.filter(r => r.block === block);
+  document.getElementById("rfqBoardGrid").innerHTML = items.map(r => `
+    <div class="rfq-item">
+      <div>
+        <div class="rfq-top"><span class="rfq-id">${r.code}</span><span class="rfq-time">⏳ ${r.time}</span></div>
+        <h4 style="margin:6px 0;">${r.title}</h4>
+        <div class="rfq-meta">
+          <span>📍 ${r.zone}</span>
+          <span>💵 Modalidad: <b>${r.pay}</b></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <a href="https://wa.me/${WA}?text=Hola%20Jose%20Nery,%20quiero%20cotizar%20la%20orden%20*${encodeURIComponent(r.code)}*%20desde%20el%20Portal%20Merey%203.0" target="_blank" class="btn btn-wa" style="flex:1;justify-content:center;padding:6px 10px;font-size:11px;"><i class="fa-brands fa-whatsapp"></i> Cotizar Ahora</a>
+        <a href="./index.html" class="btn" style="padding:6px 10px;font-size:11px;">Ver en Mapa</a>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* Generador Rápido Pasaporte QR */
+function updatePortalQr() {
+  const comp = document.getElementById("pQrComp").value.trim() || "Empresa Contratista";
+  const rif = document.getElementById("pQrRif").value.trim() || "J-00000000-0";
+  const rnc = document.getElementById("pQrRnc").value;
+  const hse = document.getElementById("pQrHse").value;
+  const data = `MEREY 3.0 B2B | ${comp} | RIF:${rif} | ${rnc} | ${hse}`;
+  document.getElementById("pQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(data)}`;
+  document.getElementById("pQrLabel").textContent = `${comp} (${rif})`;
+}
+
+/* Calculadora Rápida Embebida + Tasas en Vivo */
+function calcPortalQuick() {
+  const usd = Math.max(0, Number(document.getElementById("pUsd").value) || 0);
+  const bbl = Math.max(0, Number(document.getElementById("pBbl").value) || 0);
+  const bcv = Math.max(0.01, Number(document.getElementById("pBcv").value) || 46.5);
+  const usdt = Math.max(0.01, Number(document.getElementById("pUsdt").value) || 54.0);
+  const bsTotal = usd * bcv;
+  const usdtEq = bsTotal / usdt;
+  const m3 = bbl * 0.158987;
+  const gal = bbl * 42;
+  document.getElementById("pCalcOut").innerHTML = `
+    <div>🇻🇪 Total Oficial BCV: <strong>Bs. ${bsTotal.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+    <div>₮ Equivalente USDT: <strong>${usdtEq.toFixed(2)} USDT</strong></div>
+    <div>🛢️ Volumen Equivalente: <strong>${m3.toFixed(2)} m³ · ${gal.toLocaleString("es-VE")} Gal US</strong></div>
+  `;
+}
+
+async function syncPortalRates() {
+  try {
+    const [rOf, rPa] = await Promise.all([
+      fetch("https://ve.dolarapi.com/v1/dolares/oficial"),
+      fetch("https://ve.dolarapi.com/v1/dolares/paralelo")
+    ]);
+    const dOf = await rOf.json();
+    const dPa = await rPa.json();
+    if (dOf && dOf.promedio) {
+      const vBcv = Number(dOf.promedio).toFixed(2);
+      document.getElementById("pBcv").value = vBcv;
+      document.getElementById("tickBcv").textContent = "Bs. " + vBcv;
+    }
+    if (dPa && dPa.promedio) {
+      const vUsdt = Number(dPa.promedio).toFixed(2);
+      document.getElementById("pUsdt").value = vUsdt;
+      document.getElementById("tickUsdt").textContent = "Bs. " + vUsdt;
+    }
+    calcPortalQuick();
+  } catch (e) {}
+}
+
+filterRfqBoard("ALL");
+updatePortalQr();
+calcPortalQuick();
+syncPortalRates();
+</script>
+</body>
+</html>
